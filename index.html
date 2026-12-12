@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <!-- Metadatos -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CineBrújula: catálogo de películas con buscador, filtros por género, fichas detalladas y un recomendador según tu estado de ánimo.">
+  <meta name="keywords" content="cine, películas, catálogo, recomendaciones, críticas, cartelera">
+  <meta name="author" content="Daniel Merino Ocampos y Daniel Abascal Moreno">
+  <meta name="theme-color" content="#16111f">
+  <title>CineBrújula | Catálogo y recomendaciones de cine</title>
+
+  <!-- Favicon (generado a partir de nuestro propio logo en SVG) -->
+  <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+  <link rel="manifest" href="favicon/manifest.json">
+
+  <!-- Fuentes de Google: Bebas Neue (títulos), Nunito Sans (texto) e iconos Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+
+  <!-- Framework CSS: Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Tema base de jQuery UI (pestañas, acordeón, tooltips, ordenar) -->
+  <link href="https://cdn.jsdelivr.net/npm/jquery-ui@1.14.2/dist/themes/base/jquery-ui.min.css" rel="stylesheet">
+
+  <!-- Hoja de estilos propia (va la última para poder sobrescribir a Bootstrap: efecto cascada) -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Enlace de accesibilidad para saltar el menú con el teclado -->
+  <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+
+  <!-- Cabecera y menú de navegación (Bootstrap navbar: se convierte en menú hamburguesa en móvil) -->
+  <header class="cabecera-sitio">
+    <nav class="navbar navbar-expand-lg" aria-label="Menú principal">
+      <div class="container">
+        <a class="navbar-brand logo" href="index.html">
+          <img src="img/logo-icono.svg" alt="" width="40" height="40">
+          <span>Cine<strong>Brújula</strong></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+          aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir el menú">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu-principal">
+          <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="index.html" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">home</span>Inicio</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="index.html#catalogo"><span class="material-symbols-outlined" aria-hidden="true">movie</span>Catálogo</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="recomendador.html"><span class="material-symbols-outlined" aria-hidden="true">explore</span>Recomendador</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="cines.html"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Cines</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="mi-lista.html"><span class="material-symbols-outlined" aria-hidden="true">bookmarks</span>Mi lista <span class="badge rounded-pill contador-lista" id="contador-lista">0</span></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="contacto.html"><span class="material-symbols-outlined" aria-hidden="true">mail</span>Contacto</a>
+          </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <!-- Portada (hero) -->
+    <section class="portada" aria-labelledby="titulo-portada">
+      <div class="container">
+        <!-- Brújula decorativa: la aguja sigue al ratón (ver "Efectos visuales" en main.js) -->
+        <div class="brujula" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <circle class="brujula-aro" cx="100" cy="100" r="88"/>
+            <circle class="brujula-rollo" cx="100" cy="100" r="88" pathLength="240"/>
+            <circle class="brujula-esfera" cx="100" cy="100" r="77"/>
+            <circle class="brujula-marcas" cx="100" cy="100" r="68" pathLength="360"/>
+            <text x="100" y="54">N</text><text x="154" y="107">E</text><text x="100" y="160">S</text><text x="46" y="107">O</text>
+            <g class="brujula-aguja">
+              <polygon class="norte" points="100,34 110,100 90,100"/>
+              <polygon class="sur" points="100,166 110,100 90,100"/>
+              <circle cx="100" cy="100" r="5"/>
+            </g>
+          </svg>
+        </div>
+        <p class="antetitulo">Tu brújula para elegir película</p>
+        <h1 id="titulo-portada">Deja de buscar.<br><span>Empieza a ver.</span></h1>
+        <p class="portada-texto">Explora un catálogo de clásicos y películas imprescindibles, guarda tus favoritas y deja que te recomendemos
+          algo según lo que te apetezca hoy.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a class="btn btn-ambar btn-lg" href="#catalogo"><span class="material-symbols-outlined" aria-hidden="true">movie</span>Explorar el catálogo</a>
+          <a class="btn btn-outline-light btn-lg" href="recomendador.html"><span class="material-symbols-outlined" aria-hidden="true">explore</span>Pedir una recomendación</a>
+        </div>
+        <!-- Cifras calculadas con JavaScript a partir del JSON -->
+        <ul class="cifras" id="cifras" aria-label="El catálogo en cifras">
+          <li><strong data-cifra="peliculas">–</strong> películas</li>
+          <li><strong data-cifra="generos">–</strong> géneros</li>
+          <li><strong data-cifra="media">–</strong> nota media</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Películas destacadas (carga dinámica desde data/peliculas.json) -->
+    <section class="seccion" aria-labelledby="titulo-destacadas">
+      <div class="container">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-destacadas">Destacadas de la semana</h2>
+          <p>Nuestra selección para empezar con buen pie.</p>
+        </div>
+        <div class="fila-destacadas" id="destacadas" tabindex="0" aria-label="Películas destacadas, desplazable horizontalmente"></div>
+      </div>
+    </section>
+
+    <!-- Vistas recientemente (localStorage, solo si el usuario aceptó todas las cookies) -->
+    <section class="seccion seccion-recientes" id="seccion-recientes" aria-labelledby="titulo-recientes" hidden>
+      <div class="container">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-recientes">Vistas recientemente</h2>
+          <button type="button" class="btn btn-link btn-sm" id="borrar-recientes">Borrar historial</button>
+        </div>
+        <ul class="lista-recientes" id="lista-recientes"></ul>
+      </div>
+    </section>
+
+    <!-- Catálogo con buscador, filtros y ordenación -->
+    <section class="seccion" id="catalogo" aria-labelledby="titulo-catalogo">
+      <div class="container">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-catalogo">Catálogo</h2>
+          <p id="contador-resultados" aria-live="polite">Cargando películas…</p>
+        </div>
+
+        <form class="controles-catalogo" id="controles-catalogo" role="search" onsubmit="return false;">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-7">
+              <label for="buscador" class="form-label">Buscar por título, director o reparto</label>
+              <div class="input-icono">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <input type="search" class="form-control" id="buscador" placeholder="Por ejemplo: Nolan, Chihiro, Darín…" autocomplete="off">
+              </div>
+            </div>
+            <div class="col-md-5">
+              <label for="ordenar" class="form-label">Ordenar por</label>
+              <select class="form-select" id="ordenar">
+                <option value="nota">Mejor valoradas</option>
+                <option value="anio-desc">Más recientes</option>
+                <option value="anio-asc">Más antiguas</option>
+                <option value="titulo">Título (A-Z)</option>
+                <option value="duracion">Duración (más cortas)</option>
+              </select>
+            </div>
+          </div>
+          <!-- Los botones de género se generan con jQuery a partir de los datos -->
+          <div class="filtros-genero" id="filtros-genero" role="group" aria-label="Filtrar por género"></div>
+        </form>
+
+        <div class="estado-carga" id="estado-carga">
+          <div class="spinner-border" role="status"></div>
+          <p>Cargando el catálogo…</p>
+        </div>
+        <div class="row g-3 g-md-4" id="rejilla-peliculas"></div>
+        <div class="sin-resultados" id="sin-resultados" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">movie_off</span>
+          <p>No hay películas que coincidan con tu búsqueda.</p>
+          <button type="button" class="btn btn-outline-light" id="limpiar-filtros">Quitar filtros</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="seccion seccion-pasos" aria-labelledby="titulo-pasos">
+      <div class="container">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-pasos">Cómo funciona CineBrújula</h2>
+        </div>
+        <ol class="pasos">
+          <li>
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            <h3>Explora</h3>
+            <p>Busca, filtra por género y ordena el catálogo como prefieras.</p>
+          </li>
+          <li>
+            <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+            <h3>Guarda</h3>
+            <p>Marca tus favoritas y apunta las pendientes en <a href="mi-lista.html">Mi lista</a>.</p>
+          </li>
+          <li>
+            <span class="material-symbols-outlined" aria-hidden="true">explore</span>
+            <h3>Descubre</h3>
+            <p>Dinos cómo te sientes y el <a href="recomendador.html">recomendador</a> elegirá por ti.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="pie-sitio">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-md-5">
+          <a class="logo" href="index.html">
+            <img src="img/logo-icono.svg" alt="" width="36" height="36">
+            <span>Cine<strong>Brújula</strong></span>
+          </a>
+          <p class="mt-3 mb-0">Catálogo y recomendaciones de cine para decidir qué ver sin perder la tarde buscando.</p>
+        </div>
+        <div class="col-6 col-md-3">
+          <h2 class="pie-titulo">Explorar</h2>
+          <ul class="list-unstyled pie-enlaces">
+            <li><a href="index.html#catalogo">Catálogo</a></li>
+            <li><a href="recomendador.html">Recomendador</a></li>
+            <li><a href="cines.html">Cines en Madrid</a></li>
+            <li><a href="mi-lista.html">Mi lista</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-4">
+          <h2 class="pie-titulo">Información</h2>
+          <ul class="list-unstyled pie-enlaces">
+            <li><a href="contacto.html">Contacto y preguntas frecuentes</a></li>
+            <li><a href="cookies.html">Política de cookies</a></li>
+            <li><a href="#" class="abrir-cookies">Configurar cookies</a></li>
+          </ul>
+        </div>
+      </div>
+      <hr>
+      <p class="pie-legal">&copy; <span class="anio-actual">2026</span> CineBrújula · Proyecto académico de Ingeniería Web I (UAX) realizado por Daniel Merino Ocampos y Daniel Abascal Moreno.
+        Los carteles son ilustraciones originales creadas para este proyecto.</p>
+    </div>
+  </footer>
+
+  <!-- Botón para volver arriba (aparece al hacer scroll) -->
+  <button type="button" id="volver-arriba" class="volver-arriba" aria-label="Volver arriba">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+  </button>
+
+  <!-- Aviso de cookies (se muestra si no existe la cookie cb_cookies) -->
+  <div id="aviso-cookies" class="aviso-cookies" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
+    <div class="container d-flex flex-column flex-md-row align-items-md-center gap-3">
+      <p class="mb-0 flex-grow-1">
+        <span class="material-symbols-outlined" aria-hidden="true">cookie</span>
+        Usamos una cookie técnica para recordar esta elección y el almacenamiento del navegador para guardar tus listas.
+        Si aceptas todo, también recordaremos las películas que has visitado. <a href="cookies.html">Más información</a>.
+      </p>
+      <div class="d-flex gap-2 flex-shrink-0">
+        <button type="button" class="btn btn-outline-light btn-sm" data-cookies="necesarias">Solo necesarias</button>
+        <button type="button" class="btn btn-ambar btn-sm" data-cookies="todas">Aceptar todo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de avisos breves (toasts) -->
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <!-- Librerías: jQuery 4, jQuery UI y Bootstrap (incluye Popper) -->
+  <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery-ui@1.14.2/dist/jquery-ui.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Scripts propios -->
+  <script src="js/main.js"></script>
+  <script src="js/catalogo.js"></script>
+</body>
+</html>

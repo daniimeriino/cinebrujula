@@ -268,41 +268,6 @@ $(function () {
     $(this).find(".tarjeta").removeClass("resaltada");
   });
 
-  $(document).on("mousemove", ".columna-tarjeta, .destacada, .pasos li", function (evento) {
-    const caja = this.getBoundingClientRect();
-    // Posición del ratón (0-1) para el brillo en CSS
-    this.style.setProperty("--x", (evento.clientX - caja.left) / caja.width);
-    this.style.setProperty("--y", (evento.clientY - caja.top) / caja.height);
-  });
-
-  const $aguja = $(".brujula-aguja");
-  let giro = 0;
-  if ($aguja.length > 0 && !menosMovimiento) {
-    $(document).on("mousemove", function (evento) {
-      const caja = $(".brujula svg")[0].getBoundingClientRect();
-      const dx = evento.clientX - (caja.left + caja.width / 2);
-      const dy = evento.clientY - (caja.top + caja.height / 2);
-      const angulo = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-      giro += (((angulo - giro) % 360) + 540) % 360 - 180; // camino más corto
-      $aguja.css("--giro", giro + "deg");
-    });
-  }
-
-  if (!menosMovimiento) {
-    // Avisa cuando un elemento entra en pantalla
-    const observador = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (entrada) {
-        if (entrada.isIntersecting) {
-          $(entrada.target).addClass("visible");
-          observador.unobserve(entrada.target);
-        }
-      });
-    });
-    $(".seccion-cabecera, .controles-catalogo, .pasos li, .tarjeta-panel").addClass("revelar").each(function () {
-      observador.observe(this);
-    });
-  }
-
   const $avisoCookies = $("#aviso-cookies");
 
   if (CB.getCookie("cb_cookies") === null) {

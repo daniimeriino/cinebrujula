@@ -303,7 +303,6 @@ a.btn-outline-light:hover { color: var(--fondo); }
   background: conic-gradient(from 254deg at 100% 50%, rgba(255, 244, 220, 0.16) 32deg, transparent 0);
   -webkit-mask-image: linear-gradient(to left, #000, transparent 85%);
   mask-image: linear-gradient(to left, #000, transparent 85%);
-  animation: parpadeo 4s ease-in-out infinite;
 }
 .brujula svg {
   position: relative;
@@ -317,18 +316,11 @@ a.btn-outline-light:hover { color: var(--fondo); }
   stroke: var(--fondo);
   stroke-width: 9;
   stroke-dasharray: 4 6;
-  transform-origin: center;
-  animation: girar 40s linear infinite;
 }
 .brujula-esfera { fill: var(--fondo); }
 .brujula-marcas { fill: none; stroke: var(--texto-suave); stroke-width: 5; stroke-dasharray: 1 14; opacity: 0.5; }
 .brujula text { font: 22px var(--fuente-titulos); fill: var(--texto-suave); text-anchor: middle; }
-.brujula-aguja {
-  transform-origin: center;
-  transform: rotate(var(--giro, 35deg));
-  transition: transform 0.9s var(--resorte);
-  animation: oscilar 2.4s ease-in-out infinite alternate;
-}
+.brujula-aguja { transform-origin: center; transform: rotate(35deg); }
 .brujula-aguja .norte { fill: var(--ambar); }
 .brujula-aguja .sur { fill: var(--crema); }
 .brujula-aguja circle { fill: var(--fondo); }
@@ -375,7 +367,6 @@ a.btn-outline-light:hover { color: var(--fondo); }
   height: 22rem;
   background: url("../img/logo-icono.svg") center / contain no-repeat;
   opacity: 0.13;
-  animation: girar 60s linear infinite;
 }
 .cabecera-pagina .container > * { animation: subir 0.6s ease backwards; }
 .cabecera-pagina .container > :nth-child(2) { animation-delay: 0.1s; }
@@ -426,7 +417,8 @@ a.btn-outline-light:hover { color: var(--fondo); }
 .destacada:hover img { transform: scale(1.05); }
 .destacada:link, .destacada:visited { color: var(--texto); }
 .destacada:hover { transform: translateY(-4px); border-color: var(--ambar); color: var(--texto); }
-.destacada img { width: 100%; height: 100%; object-fit: cover; }
+.destacada img { width: 100%; height: 100%; object-fit: contain; } /* cartel entero, sin recortes */
+.destacada .destacada-fondo { object-fit: cover; }
 .destacada-info { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .destacada-info h3 { font-size: 2rem; margin: 0; }
 .destacada-info p { color: var(--texto-suave); font-size: 0.95rem; margin: 0; }
@@ -486,11 +478,8 @@ a.btn-outline-light:hover { color: var(--fondo); }
   border: 1px solid #2f2645;
   transition: transform var(--transicion), box-shadow var(--transicion), border-color var(--transicion);
 }
-/* --x, --y: posición del ratón (main.js) */
 .tarjeta:hover, .tarjeta.resaltada {
-  transform: perspective(800px) translateY(-6px)
-    rotateX(calc((0.5 - var(--y, 0.5)) * 10deg))
-    rotateY(calc((var(--x, 0.5) - 0.5) * 12deg));
+  transform: translateY(-6px);
   box-shadow: var(--sombra), 0 8px 40px rgba(244, 185, 66, 0.18);
   border-color: var(--ambar);
 }
@@ -500,7 +489,7 @@ a.btn-outline-light:hover { color: var(--fondo); }
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(circle at calc(var(--x, 0.5) * 100%) calc(var(--y, 0.5) * 100%), rgba(255, 244, 220, 0.16), transparent 55%);
+  background: radial-gradient(circle at 50% 0%, rgba(255, 244, 220, 0.14), transparent 60%);
   opacity: 0;
   transition: opacity var(--transicion);
 }
@@ -978,39 +967,16 @@ a.btn-outline-light:hover { color: var(--fondo); }
 @property --porcentaje { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 @keyframes subir { from { opacity: 0; translate: 0 24px; } }
-@keyframes girar { to { rotate: 360deg; } }
 @keyframes flotar { 50% { translate: 0 -8px; } }
-@keyframes oscilar { from { rotate: -5deg; } to { rotate: 5deg; } }
 @keyframes ambiente { to { transform: translate(6%, 8%) scale(1.15); } }
 @keyframes pelicula { to { transform: translateX(-52px); } }
-@keyframes parpadeo { 0%, 100% { opacity: 1; } 45% { opacity: 0.75; } 60% { opacity: 0.95; } 75% { opacity: 0.8; } }
 @keyframes encender { 0%, 30% { opacity: 0.2; text-shadow: none; } 15%, 45% { opacity: 1; } }
 @keyframes llenar { from { --porcentaje: 0; } }
-@keyframes crecer { from { scale: 0 1; } }
-
-.revelar { opacity: 0; translate: 0 28px; transition: opacity 0.6s ease, translate 0.6s ease; }
-.revelar.visible { opacity: 1; translate: none; }
-.pasos li:nth-child(2) { transition-delay: 0.12s; }
-.pasos li:nth-child(3) { transition-delay: 0.24s; }
 
 .columna-tarjeta { animation: subir 0.45s ease backwards; }
 .columna-tarjeta:nth-child(4n + 2) { animation-delay: 0.06s; }
 .columna-tarjeta:nth-child(4n + 3) { animation-delay: 0.12s; }
 .columna-tarjeta:nth-child(4n) { animation-delay: 0.18s; }
-
-@supports (animation-timeline: scroll()) {
-  .cabecera-sitio::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -2px;
-    height: 2px;
-    background: var(--ambar);
-    transform-origin: left;
-    animation: crecer linear;
-    animation-timeline: scroll(root);
-  }
-  .cabecera-sitio .logo img { animation: girar linear; animation-timeline: scroll(root); }
-}
 
 /* 13. Media queries (responsive) */
 
@@ -1021,7 +987,7 @@ a.btn-outline-light:hover { color: var(--fondo); }
   .cifras { gap: 1rem 1.75rem; }
   .cifras strong { font-size: 2rem; }
   .destacada { grid-template-columns: 1fr; }
-  .destacada img { aspect-ratio: 16 / 10; object-position: top; }
+  .destacada img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
   .tarjeta-cuerpo { padding: 0.7rem; }
   .tarjeta-cuerpo h3 { font-size: 1.25rem; }
   .etiqueta-genero:nth-of-type(n + 2) { display: none; }
@@ -1072,6 +1038,5 @@ a.btn-outline-light:hover { color: var(--fondo); }
   .cabecera-sitio, .pie-sitio, .volver-arriba, .aviso-cookies, .btn, .acciones-tarjeta, .controles-catalogo { display: none !important; }
   body { background: #fff; color: #000; }
   body::before, .brujula, .ficha-ambiente { display: none; }
-  .revelar { opacity: 1; translate: none; }
   .tarjeta, .tarjeta-panel { border: 1px solid #999; background: #fff; }
 }

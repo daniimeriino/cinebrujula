@@ -1,14 +1,6 @@
-/* ==========================================================================
-   CineBrújula — pelicula.js (página pelicula.html)
-   - Lee el parámetro ?id= de la URL y busca la película en el JSON.
-   - Rellena la ficha, crea las pestañas de jQuery UI y la valoración con estrellas.
-   - Guarda la película en "Vistas recientemente" (si el usuario aceptó todas las cookies).
-   - Muestra películas similares (que comparten género).
-   ========================================================================== */
 
 $(function () {
-  // Parámetro de la URL: pelicula.html?id=4  ->  4
-  const parametros = new URLSearchParams(window.location.search);
+  const parametros = new URLSearchParams(window.location.search); // lee ?id= de la URL
   const id = Number(parametros.get("id"));
 
   CB.cargarPeliculas()
@@ -32,19 +24,16 @@ $(function () {
       $("#estado-carga").html(CB.htmlErrorCarga());
     });
 
-  /* ---------- Ficha ---------- */
   function pintarFicha(p) {
     document.title = p.titulo + " (" + p.anio + ") | CineBrújula";
     $('meta[name="description"]').attr("content", "Ficha de " + p.titulo + ": " + p.sinopsis);
 
     $("#miga-titulo").text(p.titulo);
     $("#ficha-cartel").attr({ src: p.cartel, alt: "Cartel ilustrado de " + p.titulo });
-    // Luz ambiental: el propio cartel, muy desenfocado, detrás de la ficha
     $("#contenido").prepend('<div class="ficha-ambiente" aria-hidden="true"><img src="' + p.cartel + '" alt=""></div>');
     $("#ficha-generos").text(p.generos.join(" · "));
     $("#ficha-titulo").text(p.titulo);
 
-    // El título original solo se muestra si es distinto del título en español
     if (p.tituloOriginal !== p.titulo) {
       $("#ficha-original").text("Título original: " + p.tituloOriginal);
     } else {
@@ -57,17 +46,14 @@ $(function () {
       "<li><span class='material-symbols-outlined' aria-hidden='true'>public</span> " + CB.escapar(p.pais) + "</li>"
     );
 
-    // Nota en un círculo: el porcentaje se pasa a CSS mediante una variable
     $("#ficha-nota")
       .html("<span>" + CB.formatoNota(p.nota) + "</span>")
-      .css("--porcentaje", p.nota * 10)
+      .css("--porcentaje", p.nota * 10) // variable CSS del círculo
       .attr("aria-label", "Nota de CineBrújula: " + CB.formatoNota(p.nota) + " sobre 10");
 
-    // Botones de favorita y pendiente
     $("#btn-favorita, #btn-pendiente").attr("data-id", p.id).data("id", p.id);
     CB.pintarBotones();
 
-    // Tráiler: si hay identificador de YouTube se incrusta; si no, enlace a la búsqueda
     if (p.trailer) {
       $("#iframe-trailer").attr({ src: "https://www.youtube-nocookie.com/embed/" + p.trailer, title: "Tráiler de " + p.titulo });
       $("#seccion-trailer").prop("hidden", false);
@@ -77,7 +63,6 @@ $(function () {
       $("#btn-trailer").attr("href", "https://www.youtube.com/results?search_query=" + busqueda);
     }
 
-    // Pestañas: sinopsis, ficha técnica (tabla) y reparto (lista)
     $("#ficha-sinopsis").text(p.sinopsis);
 
     const filas = [
@@ -102,10 +87,9 @@ $(function () {
     $("#ficha-reparto").html(htmlReparto);
 
     $("#ficha").prop("hidden", false).hide().fadeIn(300);
-    $("#pestanas-ficha").tabs({ heightStyle: "content" }); // widget Tabs de jQuery UI
+    $("#pestanas-ficha").tabs({ heightStyle: "content" });
   }
 
-  /* ---------- Valoración del usuario (1 a 5 estrellas) ---------- */
   function pintarEstrellas(idPelicula) {
     const $contenedor = $("#estrellas");
     const valoraciones = CB.leer(CB.claves.valoraciones, {});
@@ -133,7 +117,6 @@ $(function () {
     }
     marcarSeleccion();
 
-    // Al pasar el ratón se iluminan las estrellas hasta la actual
     $contenedor.on("mouseenter", ".estrella", function () {
       encender(Number($(this).data("valor")), "hover");
     });
@@ -141,7 +124,6 @@ $(function () {
       $contenedor.find(".estrella").removeClass("hover");
     });
 
-    // Al hacer clic se guarda la valoración (o se borra si se pulsa la misma)
     $contenedor.on("click", ".estrella", function () {
       const valor = Number($(this).data("valor"));
       const todas = CB.leer(CB.claves.valoraciones, {});
@@ -159,9 +141,7 @@ $(function () {
     });
   }
 
-  /* ---------- Películas similares ---------- */
   function pintarSimilares(peliculas, actual) {
-    // Puntuamos cuántos géneros comparte cada película con la actual
     const candidatas = peliculas
       .filter((p) => p.id !== actual.id)
       .map(function (p) {
@@ -185,14 +165,13 @@ $(function () {
     CB.pintarBotones();
   }
 
-  /* ---------- Vistas recientemente ---------- */
   function guardarReciente(p) {
     if (!CB.historialPermitido()) {
       return;
     }
     let recientes = CB.leer(CB.claves.recientes, []);
-    recientes = recientes.filter((r) => r.id !== p.id); // sin duplicados
+    recientes = recientes.filter((r) => r.id !== p.id);
     recientes.unshift({ id: p.id, titulo: p.titulo, cartel: p.cartel });
-    CB.guardar(CB.claves.recientes, recientes.slice(0, 8)); // máximo 8
+    CB.guardar(CB.claves.recientes, recientes.slice(0, 8));
   }
 });

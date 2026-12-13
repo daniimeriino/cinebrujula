@@ -1,23 +1,13 @@
-/* ==========================================================================
-   CineBrújula — contacto.js (página contacto.html)
-   - Validación del formulario con jQuery y estilos de Bootstrap (is-invalid / is-valid).
-   - Campo condicional según el motivo y contador de caracteres.
-   - Acordeón de preguntas frecuentes (jQuery UI).
-   Nota: la web es estática (GitHub Pages), así que el mensaje no se envía a un
-   servidor; se simula el envío y se muestra la confirmación.
-   ========================================================================== */
 
 $(function () {
   const $form = $("#form-contacto");
   const MAX_CARACTERES = 500;
 
-  // Acordeón de jQuery UI
   $("#acordeon-faq").accordion({
     heightStyle: "content",
     collapsible: true
   });
 
-  // Mostrar el campo "película sugerida" solo si el motivo es una sugerencia
   $("#motivo").on("change", function () {
     if ($(this).val() === "sugerencia") {
       $("#campo-sugerencia").prop("hidden", false).hide().slideDown(250);
@@ -27,7 +17,6 @@ $(function () {
     }
   });
 
-  // Contador de caracteres del mensaje (evento keyup/input)
   $("#mensaje").on("input", function () {
     const longitud = $(this).val().length;
     $("#contador-caracteres")
@@ -35,7 +24,6 @@ $(function () {
       .toggleClass("text-warning", longitud > MAX_CARACTERES * 0.9);
   });
 
-  // Reglas de validación de cada campo
   const reglas = {
     nombre: function (valor) {
       return valor.trim().length >= 2;
@@ -65,9 +53,7 @@ $(function () {
     return correcto;
   }
 
-  // Validación en tiempo real mientras se escribe (eventos input y change), una vez
-  // que el usuario ha intentado enviar. No usamos "blur" porque al validar cambia la
-  // altura del formulario justo cuando el usuario hace clic en otro campo.
+  // Valida al escribir (con blur se perdían clics)
   $form.on("input change", "input, select, textarea", function () {
     const id = $(this).attr("id");
     if (reglas[id] && $form.hasClass("intentado")) {
@@ -91,7 +77,6 @@ $(function () {
       return;
     }
 
-    // Simulación del envío
     const nombre = $("#nombre").val().trim();
     $form.slideUp(300);
     $("#mensaje-enviado")

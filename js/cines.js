@@ -1,22 +1,15 @@
-/* ==========================================================================
-   CineBrújula — cines.js (página cines.html)
-   - Mapa con Leaflet y teselas de OpenStreetMap.
-   - Los cines se cargan desde data/cines.json con $.getJSON (AJAX de jQuery).
-   - Marcadores con iconos propios en SVG y popups personalizados.
-   - Filtro "solo VOSE" y lista lateral sincronizada con el mapa.
-   ========================================================================== */
 
 $(function () {
   let map = null;
   let cines = [];
-  const marcadores = {}; // objeto: id del cine -> marcador de Leaflet
+  const marcadores = {};
 
-  // Iconos propios: una clase base con las opciones comunes (L.Icon.extend)
+  // Icono propio para los marcadores
   const IconoCine = L.Icon.extend({
     options: {
-      iconSize: [40, 52],     // tamaño del icono
-      iconAnchor: [20, 51],   // punto del icono que coincide con la coordenada
-      popupAnchor: [0, -46]   // desde dónde se abre el popup respecto al anclaje
+      iconSize: [40, 52],
+      iconAnchor: [20, 51],
+      popupAnchor: [0, -46]
     }
   });
   const iconoNormal = new IconoCine({ iconUrl: "img/marcador-cine.svg" });
@@ -34,7 +27,6 @@ $(function () {
     });
 
   function crearMapa(centro) {
-    // Vista inicial del mapa: latitud, longitud y zoom
     map = L.map("map", { scrollWheelZoom: false }).setView([centro.lat, centro.lon], centro.zoom);
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -42,7 +34,6 @@ $(function () {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
-    // El zoom con la rueda se activa al hacer clic en el mapa (evita "atrapar" el scroll de la página)
     map.on("click", function () {
       map.scrollWheelZoom.enable();
     });
@@ -75,7 +66,6 @@ $(function () {
       coordenadas.push([cine.lat, cine.lon]);
     });
 
-    // Ajustamos el zoom para que se vean todos los cines
     map.fitBounds(coordenadas, { padding: [40, 40] });
   }
 
@@ -85,7 +75,7 @@ $(function () {
 
     cines.forEach(function (cine) {
       if (soloVose && !cine.vose) {
-        return; // en forEach, return pasa al siguiente elemento
+        return;
       }
       html +=
         '<li><button type="button" class="cine-item" data-id="' + cine.id + '">' +
@@ -101,7 +91,6 @@ $(function () {
     $(".cine-item[data-id='" + id + "']").addClass("activo");
   }
 
-  // Clic en un cine de la lista: el mapa vuela hasta él y abre su popup
   $("#lista-cines").on("click", ".cine-item", function () {
     const id = Number($(this).data("id"));
     const cine = cines.find((c) => c.id === id);
@@ -110,13 +99,11 @@ $(function () {
     map.once("moveend", function () {
       marcadores[id].openPopup();
     });
-    // En móvil, subimos hasta el mapa
     if ($(window).width() < 992) {
       $("html, body").animate({ scrollTop: $("#map").offset().top - 90 }, 400);
     }
   });
 
-  // Filtro VOSE: muestra u oculta marcadores y actualiza la lista
   $("#solo-vose").on("change", function () {
     const soloVose = $(this).is(":checked");
     cines.forEach(function (cine) {

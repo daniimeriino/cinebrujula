@@ -1,15 +1,7 @@
-/* ==========================================================================
-   CineBrújula — catalogo.js (página index.html)
-   - Carga las películas desde data/peliculas.json con AJAX (jQuery).
-   - Pinta las cifras de la portada, las destacadas y el catálogo.
-   - Buscador, filtros por género y ordenación (eventos de jQuery).
-   - Recuerda los filtros durante la sesión (sessionStorage).
-   ========================================================================== */
 
 $(function () {
   let peliculas = [];
 
-  // Filtros actuales: se recuperan de sessionStorage si el usuario ya los había usado
   const filtros = CB.leerSesion(CB.claves.filtros, { texto: "", genero: "Todos", orden: "nota" });
 
   const $rejilla = $("#rejilla-peliculas");
@@ -22,7 +14,6 @@ $(function () {
       pintarCifras();
       pintarDestacadas();
       crearBotonesGenero();
-      // Restauramos los controles con los filtros guardados
       $("#buscador").val(filtros.texto);
       $("#ordenar").val(filtros.orden);
       aplicarFiltros();
@@ -34,7 +25,6 @@ $(function () {
 
   pintarRecientes();
 
-  /* ---------- Cifras de la portada ---------- */
   function pintarCifras() {
     const generos = obtenerGeneros();
     let suma = 0;
@@ -48,8 +38,8 @@ $(function () {
     contarHasta("media", media, CB.formatoNota);
   }
 
-  // Anima una cifra desde 0 hasta su valor final
   function contarHasta(nombre, valor, formato) {
+    // Anima un número de 0 al valor final
     $({ n: 0 }).animate({ n: valor }, {
       duration: 1200,
       step: function (n) {
@@ -58,7 +48,6 @@ $(function () {
     });
   }
 
-  // Lista de géneros sin repetir, ordenada alfabéticamente
   function obtenerGeneros() {
     const conjunto = new Set();
     peliculas.forEach(function (p) {
@@ -67,7 +56,6 @@ $(function () {
     return Array.from(conjunto).sort((a, b) => a.localeCompare(b, "es"));
   }
 
-  /* ---------- Destacadas ---------- */
   function pintarDestacadas() {
     const destacadas = peliculas.filter((p) => p.destacada);
     let html = "";
@@ -87,7 +75,6 @@ $(function () {
     $("#destacadas").html(html);
   }
 
-  /* ---------- Botones de género (generados dinámicamente) ---------- */
   function crearBotonesGenero() {
     const $contenedor = $("#filtros-genero");
     const generos = ["Todos"].concat(obtenerGeneros());
@@ -103,7 +90,6 @@ $(function () {
       $contenedor.append($boton);
     });
 
-    // Evento click en cualquier botón de género
     $contenedor.on("click", ".btn-chip", function () {
       $contenedor.find(".btn-chip").removeClass("activo").attr("aria-pressed", "false");
       $(this).addClass("activo").attr("aria-pressed", "true");
@@ -112,7 +98,6 @@ $(function () {
     });
   }
 
-  /* ---------- Buscador y ordenación ---------- */
   $("#buscador").on("input", function () {
     filtros.texto = $(this).val();
     aplicarFiltros();
@@ -132,15 +117,13 @@ $(function () {
     aplicarFiltros();
   });
 
-  // Quita tildes y pasa a minúsculas para que "Chihiro" y "chíhiro" coincidan
   function normalizar(texto) {
-    return texto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return texto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); // quita tildes
   }
 
   function aplicarFiltros() {
     const texto = normalizar(filtros.texto.trim());
 
-    // 1) Filtrar
     let resultado = peliculas.filter(function (p) {
       const coincideGenero = filtros.genero === "Todos" || p.generos.includes(filtros.genero);
       const textoPelicula = normalizar([p.titulo, p.tituloOriginal, p.director, p.reparto.join(" ")].join(" "));
@@ -148,7 +131,6 @@ $(function () {
       return coincideGenero && coincideTexto;
     });
 
-    // 2) Ordenar (switch con los distintos criterios)
     switch (filtros.orden) {
       case "anio-desc":
         resultado.sort((a, b) => b.anio - a.anio);
@@ -166,7 +148,6 @@ $(function () {
         resultado.sort((a, b) => b.nota - a.nota);
     }
 
-    // 3) Pintar
     let html = "";
     for (const p of resultado) {
       html += CB.tarjetaHTML(p);
@@ -181,11 +162,9 @@ $(function () {
         : "Mostrando " + resultado.length + " de " + peliculas.length + " películas"
     );
 
-    // 4) Recordar los filtros durante la sesión
     CB.guardarSesion(CB.claves.filtros, filtros);
   }
 
-  /* ---------- Vistas recientemente ---------- */
   function pintarRecientes() {
     const recientes = CB.leer(CB.claves.recientes, []);
     if (!CB.historialPermitido() || recientes.length === 0) {
@@ -209,6 +188,5 @@ $(function () {
     CB.aviso("Historial borrado");
   });
 
-  // Si el usuario cambia su elección de cookies, actualizamos la sección
   $(document).on("cb:cookiesCambiadas", pintarRecientes);
 });

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="dark">
 <head>
-  <!-- Metadatos -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Tus películas favoritas, las que tienes pendientes de ver y tus valoraciones, guardadas en tu navegador.">
@@ -10,7 +9,6 @@
   <meta name="theme-color" content="#16111f">
   <title>Mi lista | CineBrújula</title>
 
-  <!-- Favicon (generado a partir de nuestro propio logo en SVG) -->
   <link rel="icon" type="image/x-icon" href="favicon/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
@@ -18,25 +16,19 @@
   <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
   <link rel="manifest" href="favicon/manifest.json">
 
-  <!-- Fuentes de Google: Bebas Neue (títulos), Nunito Sans (texto) e iconos Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
 
-  <!-- Framework CSS: Bootstrap 5.3 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Tema base de jQuery UI (pestañas, acordeón, tooltips, ordenar) -->
   <link href="https://cdn.jsdelivr.net/npm/jquery-ui@1.14.2/dist/themes/base/jquery-ui.min.css" rel="stylesheet">
 
-  <!-- Hoja de estilos propia (va la última para poder sobrescribir a Bootstrap: efecto cascada) -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Enlace de accesibilidad para saltar el menú con el teclado -->
   <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
 
-  <!-- Cabecera y menú de navegación (Bootstrap navbar: se convierte en menú hamburguesa en móvil) -->
   <header class="cabecera-sitio">
     <nav class="navbar navbar-expand-lg" aria-label="Menú principal">
       <div class="container">
@@ -89,7 +81,6 @@
         <p>Cargando tu lista…</p>
       </div>
 
-      <!-- Pestañas de jQuery UI -->
       <div id="pestanas-lista" class="pestanas" hidden>
         <ul>
           <li><a href="#tab-favoritas">Favoritas <span class="badge" id="num-favoritas">0</span></a></li>
@@ -127,7 +118,6 @@
       </div>
     </div>
 
-    <!-- Ventana modal de Bootstrap para confirmar el borrado -->
     <div class="modal fade" id="modal-vaciar" tabindex="-1" aria-labelledby="titulo-modal-vaciar" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -145,7 +135,6 @@
     </div>
   </main>
 
-  <!-- Pie de página -->
   <footer class="pie-sitio">
     <div class="container">
       <div class="row gy-4">
@@ -180,12 +169,10 @@
     </div>
   </footer>
 
-  <!-- Botón para volver arriba (aparece al hacer scroll) -->
   <button type="button" id="volver-arriba" class="volver-arriba" aria-label="Volver arriba">
     <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
   </button>
 
-  <!-- Aviso de cookies (se muestra si no existe la cookie cb_cookies) -->
   <div id="aviso-cookies" class="aviso-cookies" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
     <div class="container d-flex flex-column flex-md-row align-items-md-center gap-3">
       <p class="mb-0 flex-grow-1">
@@ -200,14 +187,11 @@
     </div>
   </div>
 
-  <!-- Contenedor de avisos breves (toasts) -->
   <div id="avisos" class="avisos" aria-live="polite"></div>
 
-  <!-- Librerías: jQuery 4, jQuery UI y Bootstrap (incluye Popper) -->
   <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jquery-ui@1.14.2/dist/jquery-ui.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Scripts propios -->
   <script src="js/main.js"></script>
   <script src="js/mi-lista.js"></script>
 </body>

@@ -1,13 +1,5 @@
-/* ==========================================================================
-   CineBrújula — main.js
-   Código común a todas las páginas:
-     - Objeto CB con funciones reutilizables (datos, listas, cookies, tarjetas).
-     - Menú, aviso de cookies, botón "volver arriba", avisos y contador de Mi lista.
-   ========================================================================== */
 
-// Objeto global con las utilidades de la web (variable compuesta con funciones)
 const CB = {
-  // Claves que usamos en localStorage / sessionStorage
   claves: {
     favoritas: "cb_favoritas",
     pendientes: "cb_pendientes",
@@ -17,14 +9,10 @@ const CB = {
     recomendador: "cb_recomendador"
   },
 
-  // Guardamos los datos en memoria para no pedir el JSON dos veces en la misma página
   datosPeliculas: null,
 
-  /* ---------- Carga de datos con AJAX (jQuery) ---------- */
-
-  // Devuelve una promesa con el array de películas leído de data/peliculas.json
   cargarPeliculas: function () {
-    const deferred = $.Deferred();
+    const deferred = $.Deferred(); // promesa de jQuery
 
     if (CB.datosPeliculas !== null) {
       deferred.resolve(CB.datosPeliculas);
@@ -54,7 +42,6 @@ const CB = {
     return deferred.promise();
   },
 
-  // Busca una película por su id dentro de un array
   buscarPorId: function (peliculas, id) {
     for (const pelicula of peliculas) {
       if (pelicula.id === id) {
@@ -64,7 +51,6 @@ const CB = {
     return null;
   },
 
-  // Mensaje de error que se muestra si no se puede leer el JSON
   htmlErrorCarga: function () {
     let ayuda = "Inténtalo de nuevo en unos segundos.";
     if (window.location.protocol === "file:") {
@@ -74,14 +60,12 @@ const CB = {
     return '<div class="aviso-error"><strong>No hemos podido cargar los datos.</strong><p class="mb-0 mt-2">' + ayuda + "</p></div>";
   },
 
-  /* ---------- localStorage: lectura y escritura con JSON ---------- */
-
   leer: function (clave, valorPorDefecto) {
     try {
       const texto = localStorage.getItem(clave);
       return texto === null ? valorPorDefecto : JSON.parse(texto);
     } catch (e) {
-      return valorPorDefecto; // por ejemplo, si el navegador bloquea el almacenamiento
+      return valorPorDefecto;
     }
   },
 
@@ -93,7 +77,6 @@ const CB = {
     }
   },
 
-  // sessionStorage: igual que localStorage, pero se borra al cerrar la pestaña
   leerSesion: function (clave, valorPorDefecto) {
     try {
       const texto = sessionStorage.getItem(clave);
@@ -111,13 +94,10 @@ const CB = {
     }
   },
 
-  /* ---------- Listas: favoritas y pendientes ---------- */
-
   estaEnLista: function (lista, id) {
     return CB.leer(CB.claves[lista], []).includes(id);
   },
 
-  // Añade la película si no está y la quita si ya estaba. Devuelve true si queda dentro.
   alternarLista: function (lista, id) {
     let ids = CB.leer(CB.claves[lista], []);
     let queda;
@@ -133,7 +113,6 @@ const CB = {
     return queda;
   },
 
-  // Número total de películas distintas en Mi lista (badge del menú)
   actualizarContador: function (animar) {
     const favoritas = CB.leer(CB.claves.favoritas, []);
     const pendientes = CB.leer(CB.claves.pendientes, []);
@@ -147,7 +126,6 @@ const CB = {
     }
   },
 
-  // Sincroniza el aspecto de todos los botones de favorita/pendiente que haya en la página
   pintarBotones: function () {
     $(".btn-fav").each(function () {
       const activo = CB.estaEnLista("favoritas", Number($(this).data("id")));
@@ -163,10 +141,8 @@ const CB = {
     });
   },
 
-  /* ---------- Cookies ---------- */
-
   setCookie: function (nombre, valor, dias) {
-    const caduca = dias * 24 * 60 * 60; // en segundos
+    const caduca = dias * 24 * 60 * 60;
     document.cookie = nombre + "=" + encodeURIComponent(valor) + "; max-age=" + caduca + "; path=/; SameSite=Lax";
   },
 
@@ -181,12 +157,9 @@ const CB = {
     return null;
   },
 
-  // Solo guardamos el historial de "vistas recientemente" si se aceptaron todas las cookies
   historialPermitido: function () {
     return CB.getCookie("cb_cookies") === "todas";
   },
-
-  /* ---------- Utilidades de formato ---------- */
 
   formatoDuracion: function (minutos) {
     const horas = Math.floor(minutos / 60);
@@ -194,19 +167,14 @@ const CB = {
     return horas > 0 ? horas + " h " + resto + " min" : resto + " min";
   },
 
-  // Nota con coma decimal, como se escribe en español (9.4 -> "9,4")
   formatoNota: function (nota) {
     return nota.toFixed(1).replace(".", ",");
   },
 
-  // Evita que un texto se interprete como HTML al insertarlo en la página
   escapar: function (texto) {
     return $("<div>").text(texto).html();
   },
 
-  /* ---------- Plantillas HTML reutilizables ---------- */
-
-  // Tarjeta de película para las rejillas (catálogo, similares, favoritas)
   tarjetaHTML: function (p, columnas) {
     const clases = columnas || "col-6 col-md-4 col-lg-3";
     const enlace = "pelicula.html?id=" + p.id;
@@ -237,8 +205,6 @@ const CB = {
     );
   },
 
-  /* ---------- Avisos breves (toasts) ---------- */
-
   aviso: function (texto) {
     const $aviso = $('<div class="aviso" role="status"></div>').text(texto);
     $("#avisos").append($aviso);
@@ -248,21 +214,14 @@ const CB = {
   }
 };
 
-/* ==========================================================================
-   Comportamiento común: se ejecuta cuando el DOM está listo
-   ========================================================================== */
 $(function () {
-  // Si el usuario pide menos movimiento en su sistema, desactivamos las animaciones de jQuery
-  const menosMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const menosMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches; // accesibilidad
   $.fx.off = menosMovimiento;
 
-  // Año actual en el pie de página
   $(".anio-actual").text(new Date().getFullYear());
 
-  // Contador de Mi lista en el menú
   CB.actualizarContador(false);
 
-  // Sombra en la cabecera y botón "volver arriba" según el scroll
   const $cabecera = $(".cabecera-sitio");
   const $volver = $("#volver-arriba");
   $(window).on("scroll", function () {
@@ -279,7 +238,6 @@ $(function () {
     $("html, body").animate({ scrollTop: 0 }, 500);
   });
 
-  // En móvil, cerrar el menú hamburguesa al pulsar un enlace interno (p. ej., #catalogo)
   $(".navbar .nav-link").on("click", function () {
     const menu = document.getElementById("menu-principal");
     if ($(menu).hasClass("show")) {
@@ -287,8 +245,6 @@ $(function () {
     }
   });
 
-  // Botones de favorita y pendiente: delegación de eventos porque muchas tarjetas
-  // se crean dinámicamente después de cargar el JSON
   $(document).on("click", ".btn-fav", function () {
     const id = Number($(this).data("id"));
     const queda = CB.alternarLista("favoritas", id);
@@ -305,7 +261,6 @@ $(function () {
     $(document).trigger("cb:listaCambiada");
   });
 
-  // Efecto al pasar el ratón por una tarjeta (mouseenter / mouseleave)
   $(document).on("mouseenter", ".columna-tarjeta", function () {
     $(this).find(".tarjeta").addClass("resaltada");
   });
@@ -313,16 +268,13 @@ $(function () {
     $(this).find(".tarjeta").removeClass("resaltada");
   });
 
-  /* ---------- Efectos visuales (el movimiento en sí está en el CSS) ---------- */
-
-  // Tarjetas: pasamos al CSS la posición del ratón (de 0 a 1) para el brillo y la inclinación
   $(document).on("mousemove", ".columna-tarjeta, .destacada, .pasos li", function (evento) {
     const caja = this.getBoundingClientRect();
+    // Posición del ratón (0-1) para el brillo en CSS
     this.style.setProperty("--x", (evento.clientX - caja.left) / caja.width);
     this.style.setProperty("--y", (evento.clientY - caja.top) / caja.height);
   });
 
-  // Brújula de la portada: la aguja apunta hacia el ratón
   const $aguja = $(".brujula-aguja");
   let giro = 0;
   if ($aguja.length > 0 && !menosMovimiento) {
@@ -331,14 +283,13 @@ $(function () {
       const dx = evento.clientX - (caja.left + caja.width / 2);
       const dy = evento.clientY - (caja.top + caja.height / 2);
       const angulo = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-      // Diferencia entre -180 y 180 grados, para que gire siempre por el camino más corto
-      giro += (((angulo - giro) % 360) + 540) % 360 - 180;
+      giro += (((angulo - giro) % 360) + 540) % 360 - 180; // camino más corto
       $aguja.css("--giro", giro + "deg");
     });
   }
 
-  // Los bloques aparecen suavemente la primera vez que entran en pantalla
   if (!menosMovimiento) {
+    // Avisa cuando un elemento entra en pantalla
     const observador = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (entrada) {
         if (entrada.isIntersecting) {
@@ -352,7 +303,6 @@ $(function () {
     });
   }
 
-  /* ---------- Aviso de cookies ---------- */
   const $avisoCookies = $("#aviso-cookies");
 
   if (CB.getCookie("cb_cookies") === null) {
@@ -363,22 +313,19 @@ $(function () {
     const eleccion = $(this).data("cookies"); // "todas" o "necesarias"
     CB.setCookie("cb_cookies", eleccion, 365);
     if (eleccion === "necesarias") {
-      localStorage.removeItem(CB.claves.recientes); // borramos el historial opcional
+      localStorage.removeItem(CB.claves.recientes);
     }
     $avisoCookies.slideUp(300);
     CB.aviso(eleccion === "todas" ? "Preferencias guardadas: todas las cookies" : "Preferencias guardadas: solo las necesarias");
     $(document).trigger("cb:cookiesCambiadas");
   });
 
-  // Enlaces "Configurar cookies": vuelven a mostrar el aviso
   $(".abrir-cookies").on("click", function (evento) {
     evento.preventDefault();
     $avisoCookies.prop("hidden", false).hide().slideDown(300);
   });
 
-  // Tooltips de jQuery UI para los elementos con atributo title.
-  // Bootstrap también define $.fn.tooltip y lo sobrescribe, así que registramos el
-  // widget de jQuery UI con otro nombre ("uitooltip") mediante $.widget.bridge.
+  // Bootstrap también define .tooltip(): renombramos el de jQuery UI
   $.widget.bridge("uitooltip", $.ui.tooltip);
   $(document).uitooltip({
     items: ".btn-icono[title], .nota-circulo[title], .con-tooltip[title]",

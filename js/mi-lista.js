@@ -1,8 +1,3 @@
-/* ==========================================================================
-   CineBrújula — mi-lista.js (página mi-lista.html)
-   - Muestra favoritas, pendientes y valoraciones guardadas en localStorage.
-   - Pestañas (tabs) y ordenación por arrastre (sortable) de jQuery UI.
-   ========================================================================== */
 
 $(function () {
   let peliculas = [];
@@ -28,7 +23,6 @@ $(function () {
     $("#zona-vaciar").prop("hidden", !hayDatos);
   }
 
-  // Convierte un array de ids en un array de películas (ignorando ids que ya no existan)
   function idsAPeliculas(ids) {
     const lista = [];
     ids.forEach(function (id) {
@@ -47,7 +41,6 @@ $(function () {
     );
   }
 
-  /* ---------- Favoritas ---------- */
   function pintarFavoritas() {
     const favoritas = idsAPeliculas(CB.leer(CB.claves.favoritas, []));
     $("#num-favoritas").text(favoritas.length);
@@ -62,13 +55,11 @@ $(function () {
     CB.pintarBotones();
   }
 
-  /* ---------- Pendientes ---------- */
   function pintarPendientes() {
     const pendientes = idsAPeliculas(CB.leer(CB.claves.pendientes, []));
     $("#num-pendientes").text(pendientes.length);
     $("#ayuda-ordenar").toggle(pendientes.length > 1);
 
-    // Tiempo total de cine pendiente
     let minutos = 0;
     pendientes.forEach((p) => (minutos += p.duracion));
     $("#resumen-pendientes").text(
@@ -98,9 +89,8 @@ $(function () {
     $("#lista-pendientes").html(html);
   }
 
-  // jQuery UI Sortable: permite reordenar la lista arrastrando
   function activarOrdenar() {
-    $("#lista-pendientes").sortable({
+    $("#lista-pendientes").sortable({ // jQuery UI: ordenar arrastrando
       items: "> li.pendiente",
       handle: ".asa",
       placeholder: "hueco-ordenar",
@@ -116,7 +106,6 @@ $(function () {
     });
   }
 
-  // Marcar como vista: se quita de pendientes con una animación
   $("#lista-pendientes").on("click", ".marcar-vista", function () {
     const $item = $(this).closest(".pendiente");
     const id = Number($item.data("id"));
@@ -128,7 +117,6 @@ $(function () {
     });
   });
 
-  /* ---------- Valoraciones (tabla) ---------- */
   function pintarValoraciones() {
     const valoraciones = CB.leer(CB.claves.valoraciones, {});
     const ids = Object.keys(valoraciones);
@@ -142,14 +130,13 @@ $(function () {
     }
 
     let html = "";
-    // for...in recorre las claves de un objeto
     for (const id in valoraciones) {
       const p = CB.buscarPorId(peliculas, Number(id));
       if (p === null) {
         continue;
       }
       const estrellas = valoraciones[id];
-      const tuNota = estrellas * 2; // 5 estrellas = 10
+      const tuNota = estrellas * 2;
       const diferencia = tuNota - p.nota;
       let textoDiferencia = "Coincidís";
       let claseDiferencia = "";
@@ -177,12 +164,10 @@ $(function () {
     $("#lista-valoraciones").html(html);
   }
 
-  // Si se quita una favorita desde la propia página, se vuelve a pintar
   $(document).on("cb:listaCambiada", function () {
     pintarTodo();
   });
 
-  /* ---------- Vaciar todo (con ventana modal de Bootstrap) ---------- */
   $("#confirmar-vaciar").on("click", function () {
     localStorage.removeItem(CB.claves.favoritas);
     localStorage.removeItem(CB.claves.pendientes);
